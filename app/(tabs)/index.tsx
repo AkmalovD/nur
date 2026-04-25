@@ -1,98 +1,197 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { useFonts } from 'expo-font';
+import { Amiri_400Regular } from '@expo-google-fonts/amiri';
+import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import { PlayfairDisplay_700Bold } from '@expo-google-fonts/playfair-display';
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  useColorScheme,
+} from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { BottomNav } from '@/components/BottomNav';
+import { CircularProgress } from '@/components/CircularProgress';
+import { GoalCard } from '@/components/GoalCard';
+import { StatCard } from '@/components/StatCard';
+import { SurahChip } from '@/components/SurahChip';
+import { darkTheme, lightTheme, spacing } from '@/constants/theme';
 
-export default function HomeScreen() {
+interface Surah {
+  id: number;
+  arabic: string;
+  transliteration: string;
+  status: 'memorized' | 'in-progress' | 'not-started';
+}
+
+interface LandingMockData {
+  userName: string;
+  hijriDate: string;
+  gregorianDate: string;
+  progressPercent: number;
+  streak: number;
+  ayahsMemorized: number;
+  juzCompleted: number;
+  todayGoalTotal: number;
+  todayGoalDone: number;
+  recentSurahs: Surah[];
+}
+
+const mockData: LandingMockData = {
+  userName: 'Ahmad',
+  hijriDate: '22 Shawwal 1446',
+  gregorianDate: 'Wednesday, April 23',
+  progressPercent: 34,
+  streak: 12,
+  ayahsMemorized: 847,
+  juzCompleted: 3,
+  todayGoalTotal: 8,
+  todayGoalDone: 5,
+  recentSurahs: [
+    { id: 1, arabic: 'الفاتحة', transliteration: 'Al-Fatihah', status: 'memorized' },
+    { id: 2, arabic: 'البقرة', transliteration: 'Al-Baqarah', status: 'in-progress' },
+    { id: 3, arabic: 'آل عمران', transliteration: 'Ali Imran', status: 'in-progress' },
+    { id: 4, arabic: 'النساء', transliteration: 'An-Nisa', status: 'not-started' },
+    { id: 5, arabic: 'المائدة', transliteration: 'Al-Maidah', status: 'not-started' },
+  ],
+};
+
+export default function LandingTabScreen() {
+  const colorScheme = useColorScheme();
+  const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
+
+  const [fontsLoaded] = useFonts({
+    Inter_400Regular,
+    Inter_600SemiBold,
+    PlayfairDisplay_700Bold,
+    Amiri_400Regular,
+  });
+
+  useEffect(() => {
+    if (!fontsLoaded) return;
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) {
+    return <View style={[styles.loadingContainer, { backgroundColor: theme.bg }]} />;
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <StatusBar translucent style={colorScheme === 'dark' ? 'light' : 'dark'} />
+      <ScrollView contentContainerStyle={styles.contentContainer} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text style={[styles.bismillah, { color: theme.gold }]}>بِسْمِ اللَّهِ</Text>
+          <Text style={[styles.greeting, { color: theme.text }]}>{`Peace be upon you, ${mockData.userName}`}</Text>
+          <Text style={[styles.date, { color: theme.textMuted }]}>{`${mockData.gregorianDate}, ${mockData.hijriDate}`}</Text>
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <View style={styles.progressSection}>
+          <CircularProgress
+            percent={mockData.progressPercent}
+            size={200}
+            strokeWidth={10}
+            color={theme.gold}
+            bgColor={theme.progressTrack}
+            label="of Quran memorized"
+            theme={theme}
+          />
+        </View>
+
+        <View style={styles.statsRow}>
+          <StatCard icon="🔥" value={String(mockData.streak)} label="Streak" theme={theme} />
+          <StatCard icon="📖" value={String(mockData.ayahsMemorized)} label="Ayahs" theme={theme} />
+          <StatCard icon="✦" value={String(mockData.juzCompleted)} label="Juz" theme={theme} />
+        </View>
+
+        <View style={styles.goalSection}>
+          <GoalCard
+            done={mockData.todayGoalDone}
+            total={mockData.todayGoalTotal}
+            theme={theme}
+            onPress={() => undefined}
+          />
+        </View>
+
+        <View style={styles.recentSection}>
+          <Text style={[styles.recentTitle, { color: theme.text }]}>Recent Surahs</Text>
+          <ScrollView
+            horizontal
+            contentContainerStyle={styles.recentList}
+            showsHorizontalScrollIndicator={false}>
+            {mockData.recentSurahs.map((surah) => (
+              <TouchableOpacity activeOpacity={0.85} key={surah.id}>
+                <SurahChip
+                  arabic={surah.arabic}
+                  transliteration={surah.transliteration}
+                  status={surah.status}
+                  theme={theme}
+                />
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+      </ScrollView>
+
+      <BottomNav theme={theme} />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+  },
+  contentContainer: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: 80,
+  },
+  header: {
     alignItems: 'center',
-    gap: 8,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  bismillah: {
+    fontFamily: 'Amiri_400Regular',
+    fontSize: 26,
+    textAlign: 'center',
+    writingDirection: 'rtl',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  greeting: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 18,
+    marginTop: spacing.sm,
+  },
+  date: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 13,
+    marginTop: spacing.xs,
+  },
+  progressSection: {
+    alignItems: 'center',
+    marginTop: spacing.lg,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    marginTop: spacing.lg,
+  },
+  goalSection: {
+    marginTop: spacing.lg,
+  },
+  recentSection: {
+    marginTop: spacing.lg,
+  },
+  recentTitle: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 15,
+    marginBottom: spacing.sm,
+  },
+  recentList: {
+    paddingRight: spacing.md,
   },
 });
