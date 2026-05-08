@@ -2,43 +2,50 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { LandingTheme } from '@/constants/theme';
 
+export type ActiveTab = 'home' | 'surahs' | 'review' | 'progress';
+
 interface NavItem {
-  icon: string;
+  id: ActiveTab;
   label: string;
-  active: boolean;
 }
 
-const navItems: NavItem[] = [
-  { icon: '🏠', label: 'Home', active: true },
-  { icon: '📖', label: 'Surahs', active: false },
-  { icon: '🔁', label: 'Review', active: false },
-  { icon: '📊', label: 'Progress', active: false },
+const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'surahs', label: 'Surahs' },
+  { id: 'review', label: 'Review' },
+  { id: 'progress', label: 'Progress' },
 ];
 
 interface BottomNavProps {
   theme: LandingTheme;
+  activeTab?: ActiveTab;
+  onTabPress?: (tab: ActiveTab) => void;
 }
 
-export function BottomNav({ theme }: BottomNavProps) {
+export function BottomNav({ theme, activeTab = 'home', onTabPress }: BottomNavProps) {
   return (
     <View style={[styles.container, { backgroundColor: theme.bgDeep, borderTopColor: theme.border }]}>
-      {navItems.map((item) => {
-        const tintColor = item.active ? theme.gold : theme.textMuted;
+      {NAV_ITEMS.map((item) => {
+        const isActive = item.id === activeTab;
+        const tintColor = isActive ? theme.gold : theme.textMuted;
 
         return (
           <Pressable
-            key={item.label}
+            key={item.id}
             accessibilityRole="button"
+            accessibilityLabel={item.label}
             style={styles.item}
-            onPress={() => undefined}>
-            <Text style={[styles.icon, { color: tintColor }]}>{item.icon}</Text>
+            onPress={() => onTabPress?.(item.id)}>
+            <View style={[styles.iconBox, isActive && { backgroundColor: theme.gold }]}>
+              <Text style={[styles.iconLabel, { color: isActive ? '#FFFFFF' : theme.textMuted }]}>
+                {item.label.slice(0, 2)}
+              </Text>
+            </View>
             <Text style={[styles.label, { color: tintColor }]}>{item.label}</Text>
             <View
               style={[
                 styles.underline,
-                {
-                  backgroundColor: item.active ? theme.gold : 'transparent',
-                },
+                { backgroundColor: isActive ? theme.gold : 'transparent' },
               ]}
             />
           </Pressable>
@@ -65,9 +72,16 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingTop: 6,
   },
-  icon: {
+  iconBox: {
+    alignItems: 'center',
+    borderRadius: 999,
+    height: 24,
+    justifyContent: 'center',
+    width: 24,
+  },
+  iconLabel: {
     fontFamily: 'Inter_600SemiBold',
-    fontSize: 16,
+    fontSize: 9,
   },
   label: {
     fontFamily: 'Inter_400Regular',
@@ -77,7 +91,7 @@ const styles = StyleSheet.create({
   underline: {
     borderRadius: 999,
     height: 2,
-    marginTop: 6,
+    marginTop: 4,
     width: 26,
   },
 });

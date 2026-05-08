@@ -102,9 +102,9 @@ export default function LandingTabScreen() {
         </View>
 
         <View style={styles.statsRow}>
-          <StatCard icon="🔥" value={String(mockData.streak)} label="Streak" theme={theme} />
-          <StatCard icon="📖" value={String(mockData.ayahsMemorized)} label="Ayahs" theme={theme} />
-          <StatCard icon="✦" value={String(mockData.juzCompleted)} label="Juz" theme={theme} />
+          <StatCard value={String(mockData.streak)} label="Streak" theme={theme} />
+          <StatCard value={String(mockData.ayahsMemorized)} label="Ayahs" theme={theme} />
+          <StatCard value={String(mockData.juzCompleted)} label="Juz" theme={theme} />
         </View>
 
         <View style={styles.goalSection}>
@@ -136,7 +136,7 @@ export default function LandingTabScreen() {
         </View>
       </ScrollView>
 
-      <BottomNav theme={theme} />
+      <BottomNav theme={theme} activeTab="home" />
     </SafeAreaView>
   );
 }
